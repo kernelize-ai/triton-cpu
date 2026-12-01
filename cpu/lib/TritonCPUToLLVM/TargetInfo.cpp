@@ -192,10 +192,18 @@ Value TargetInfo::shuffleXor(RewriterBase &rewriter, Location loc, Value val,
                               });
 }
 
-Value TargetInfo::shuffleUp(RewriterBase &rewriter, Location loc, Value val,
-                            int i) const {
+std::pair<Value, Value> TargetInfo::shuffleUp(RewriterBase &rewriter,
+                                              Location loc, Value val,
+                                              int delta) const {
   llvm::report_fatal_error("shuffleUp not supported on CPU");
-  return Value();
+  return {};
+}
+
+std::pair<Value, Value> TargetInfo::shuffleDown(RewriterBase &rewriter,
+                                                Location loc, Value val,
+                                                int delta) const {
+  llvm::report_fatal_error("shuffleDown not supported on CPU");
+  return {};
 }
 
 Value TargetInfo::shuffleIdx(RewriterBase &rewriter, Location loc, Value val,
@@ -327,6 +335,10 @@ void TargetInfo::assertFail(RewriterBase &rewriter, Location loc,
                             StringRef message, StringRef file, StringRef func,
                             int line) const {
   llvm::report_fatal_error("assertFail not supported on CPU");
+}
+
+void TargetInfo::assertTrap(RewriterBase &rewriter, Location loc) const {
+  llvm::report_fatal_error("assertTrap not supported on CPU");
 }
 
 int TargetInfo::getSharedAddressSpace() const { return 0; }

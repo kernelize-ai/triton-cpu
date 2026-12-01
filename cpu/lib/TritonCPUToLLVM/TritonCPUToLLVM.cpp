@@ -5,7 +5,9 @@
 #include "mlir/Dialect/Arith/Transforms/Passes.h"
 #include "mlir/Pass/Pass.h"
 #include "triton/Analysis/Allocation.h"
-#include "triton/Analysis/Membar.h"
+#include "triton/Analysis/BufferRegion.h"
+#include "triton/Analysis/Membar/Pass.h"
+#include "triton/Analysis/Utility.h"
 
 #include "Allocation.h"
 #include "PatternTritonGPUOpToLLVM.h"
@@ -77,8 +79,14 @@ struct ConvertTritonCPUToLLVM
     ModuleAllocation allocation(
         mod,
         mlir::triton::cpu::getCPUAllocationAnalysisScratchSize(targetInfo));
-    ModuleMembarAnalysis membarPass(allocation);
-    membarPass.run();
+    auto solver = createDataFlowSolver();
+    auto *regions = solver->load<BufferRegionAnalysis>(
+        BufferRegionAnalysis::Mode::AllMemory, &allocation);
+    if (failed(solver->initializeAndRun(mod)))
+      return signalPassFailure();
+    if (failed(membar::placeBarriers(allocation, *regions, {},
+                                     membar::PlacementMode::Shared)))
+      return signalPassFailure();
 
     mlir::LowerToLLVMOptions option(context);
     option.overrideIndexBitwidth(32);

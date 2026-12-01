@@ -20,7 +20,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, ttg.targ
     tt.print " x: " {hex = false, isSigned = array<i32: 0>} : %3 : tensor<64xi32, #blocked>
     // LLVM: [[OTHER:%.*]] = llvm.mlir.constant(dense<0> : vector<2xi32>) : vector<2xi32>
     // LLVM: [[MASK:%.*]] = llvm.mlir.constant(dense<true> : vector<2xi1>) : vector<2xi1>
-    // LLVM-COUNT-32: llvm.intr.masked.load {{.*}}, [[MASK]], [[OTHER]] {alignment = 8 : i32} : {{.*}} -> vector<2xi32>
+    // LLVM-COUNT-32: llvm.intr.masked.load({{.*}}, [[MASK]], [[OTHER]]), alignment(8) : {{.*}} -> vector<2xi32>
     // LLVM-NOT: llvm.intr.masked.load
     tt.return
   }
@@ -40,7 +40,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, ttg.targ
         // MASKED-OP-COUNT-4: ttc.masked_load {{.*}} : {{.*}} -> vector<2xf32>
         // MASKED-OP-NOT: ttc.masked_load
 
-        // LLVM-COUNT-4: llvm.intr.masked.load {{.*}} {alignment = 8 : i32} : {{.*}} -> vector<2xf32>
+        // LLVM-COUNT-4: llvm.intr.masked.load({{.*}}), alignment(8) : {{.*}} -> vector<2xf32>
         %x_tensor = tt.load %x_tensor_of_ptr, %mask : tensor<8x!tt.ptr<f32>, #blocked>
 
         %y_ptr_splat = tt.splat %y_ptr : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>, #blocked>
@@ -49,7 +49,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, ttg.targ
         // MASKED-OP-COUNT-4: ttc.masked_store {{.*}}
         // MASKED-OP-NOT: ttc.masked_store
 
-        // LLVM-COUNT-4: llvm.intr.masked.store {{.*}} {alignment = 8 : i32} : vector<2xf32>, vector<2xi1> into !llvm.ptr<1>
+        // LLVM-COUNT-4: llvm.intr.masked.store({{.*}}), alignment(8) : vector<2xf32>, vector<2xi1> into !llvm.ptr<1>
         tt.store %y_tensor_of_ptr, %x_tensor, %mask : tensor<8x!tt.ptr<f32>, #blocked>
         tt.return
     }
@@ -72,7 +72,7 @@ module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, "ttg.thr
 
     // LLVM-NOT: llvm.intr.masked
     // LLVM: llvm.call @_cpu_barrier
-    // LLVM: llvm.load {{.*}} {alignment = 4 : i64} : !llvm.ptr -> f32
+    // LLVM: llvm.load {{.*}} <alignment = 4> : !llvm.ptr -> f32
     tt.return
   }
 }

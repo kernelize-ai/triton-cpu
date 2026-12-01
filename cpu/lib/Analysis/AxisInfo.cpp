@@ -1,5 +1,6 @@
 #include "cpu/include/Analysis/AxisInfo.h"
 
+#include "mlir/Dialect/SCF/IR/SCF.h"
 #include "llvm/Support/Debug.h"
 
 #include "triton/Dialect/Triton/IR/Utility.h"

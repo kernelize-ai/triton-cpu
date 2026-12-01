@@ -1,6 +1,7 @@
 #ifndef TRITON_DIALECT_TRITONCPU_TRANSFORMS_PASSES_H_
 #define TRITON_DIALECT_TRITONCPU_TRANSFORMS_PASSES_H_
 
+#include "mlir/Dialect/SCF/IR/SCF.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/Pass/Pass.h"
 
