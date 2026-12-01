@@ -2,6 +2,7 @@
 #include "TargetInfo.h"
 
 #include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/Dialect/Math/IR/Math.h"
 #include "triton/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVMBase.h"
 #include "triton/Conversion/TritonGPUToLLVM/PatternTritonGPUOpToLLVM.h"
 
@@ -154,6 +155,10 @@ void mlir::triton::cpu::populateElementwiseOpToLLVMPatterns(
 
   POPULATE_OP(arith::ExtFOp, LLVM::FPExtOp);
   POPULATE_OP(arith::TruncFOp, LLVM::FPTruncOp);
+  POPULATE_OP(arith::UIToFPOp, LLVM::UIToFPOp);
+
+  POPULATE_OP(math::SqrtOp, math::SqrtOp);
+  POPULATE_OP(math::RsqrtOp, math::RsqrtOp);
 
   POPULATE_OP(triton::PreciseDivFOp, LLVM::FDivOp);
   // CPUs have no faster approximate division; an exact one is within bounds.
