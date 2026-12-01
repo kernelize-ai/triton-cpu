@@ -46,3 +46,4 @@ test_atomic_poll
 test_chained_reductions
 test_optimize_thread_locality
 test_chained_comparison_evaluation_order
+test_tensor_atomic_xchg
