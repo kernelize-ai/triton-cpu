@@ -1,9 +1,9 @@
-diff --git a/bin/RegisterTritonDialects.h b/bin/RegisterTritonDialects.h
-index a294b22e3..517a82938 100644
---- a/bin/RegisterTritonDialects.h
-+++ b/bin/RegisterTritonDialects.h
-@@ -39,6 +39,10 @@
- #include "mlir/Dialect/LLVMIR/Transforms/InlinerInterfaceImpl.h"
+diff --git a/bin/RegisterTritonDialects.cpp b/bin/RegisterTritonDialects.cpp
+index 0d0432601b..61b404df94 100644
+--- a/bin/RegisterTritonDialects.cpp
++++ b/bin/RegisterTritonDialects.cpp
+@@ -44,6 +44,10 @@
+ #include "mlir/Dialect/SCF/IR/SCF.h"
  #include "mlir/InitAllPasses.h"
  
 +#include "cpu/include/Dialect/TritonCPU/IR/Dialect.h"
@@ -13,7 +13,7 @@ index a294b22e3..517a82938 100644
  #include "mlir/Conversion/ArithToLLVM/ArithToLLVM.h"
  #include "mlir/Conversion/ControlFlowToLLVM/ControlFlowToLLVM.h"
  #include "mlir/Conversion/MathToLLVM/MathToLLVM.h"
-@@ -155,6 +159,18 @@ inline void registerTritonDialects(mlir::DialectRegistry &registry) {
+@@ -163,6 +167,18 @@ void registerTritonDialects(mlir::DialectRegistry &registry) {
      plugin.registerDialects(registry);
    }
  
@@ -29,13 +29,14 @@ index a294b22e3..517a82938 100644
 +  mlir::triton::cpu::registerOutlineDotMicrokernel();
 +  mlir::triton::cpu::registerLowerDotMicrokernelToSME();
 +
-   registry.insert<
-       mlir::triton::TritonDialect, mlir::cf::ControlFlowDialect,
-       mlir::triton::nvidia_gpu::TritonNvidiaGPUDialect,
-@@ -166,5 +182,5 @@ inline void registerTritonDialects(mlir::DialectRegistry &registry) {
-       mlir::triton::amdgpu::TritonAMDGPUDialect,
-       mlir::triton::proton::ProtonDialect,
-       mlir::triton::proton::gpu::ProtonGPUDialect, mlir::ROCDL::ROCDLDialect,
--      mlir::triton::gluon::GluonDialect>();
-+      mlir::triton::gluon::GluonDialect, mlir::triton::cpu::TritonCPUDialect>();
+   registry.insert<mlir::triton::TritonDialect, mlir::cf::ControlFlowDialect,
+                   mlir::triton::nvidia_gpu::TritonNvidiaGPUDialect,
+                   mlir::triton::gpu::TritonGPUDialect,
+@@ -177,5 +193,6 @@ void registerTritonDialects(mlir::DialectRegistry &registry) {
+                   mlir::triton::proton::ProtonDialect,
+                   mlir::triton::proton::gpu::ProtonGPUDialect>();
+   mlir::triton::AMD::registerROCDLDialect(registry);
+-  registry.insert<mlir::triton::gluon::GluonDialect>();
++  registry.insert<mlir::triton::gluon::GluonDialect,
++                  mlir::triton::cpu::TritonCPUDialect>();
  }

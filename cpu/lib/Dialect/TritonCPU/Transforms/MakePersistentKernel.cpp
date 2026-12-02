@@ -160,8 +160,7 @@ static triton::FuncOp buildWrapper(ModuleOp mod, triton::FuncOp kernel,
 
   auto wrap = triton::FuncOp::create(b, kernel.getLoc(), name, wrapTy,
                                      userAttrs, argDicts);
-  wrap->setAttr(SymbolTable::getVisibilityAttrName(),
-                b.getStringAttr("public"));
+  wrap.setSymVisibilityAttr(b.getStringAttr("public"));
   wrap->setAttr("ttc.persistent_kernel", b.getUnitAttr());
 
   Block *entry = wrap.addEntryBlock();

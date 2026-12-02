@@ -1,6 +1,8 @@
 #include "PatternTritonGPUOpToLLVM.h"
 #include "TargetInfo.h"
 
+#include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/Dialect/Math/IR/Math.h"
 #include "triton/Conversion/TritonGPUToLLVM/ElementwiseOpToLLVMBase.h"
 #include "triton/Conversion/TritonGPUToLLVM/PatternTritonGPUOpToLLVM.h"
 
@@ -140,8 +142,8 @@ void mlir::triton::cpu::populateElementwiseOpToLLVMPatterns(
   patterns.add<SIToFPOpConversion>(typeConverter, axisInfoAnalysis, benefit);
   patterns.add<FPToSIOpConversion>(typeConverter, axisInfoAnalysis, benefit);
 
-  mlir::triton::populateElementwiseOpToLLVMPatterns(
-      typeConverter, patterns, axisInfoAnalysis, targetInfo, benefit);
+  mlir::triton::populateElementwiseOpToLLVMPatterns(typeConverter, patterns,
+                                                    axisInfoAnalysis, benefit);
 
 #define POPULATE_OP(SRC_OP, DST_OP)                                            \
   patterns.add<ElementwiseOpConversion<SRC_OP, DST_OP>>(                       \
@@ -153,8 +155,14 @@ void mlir::triton::cpu::populateElementwiseOpToLLVMPatterns(
 
   POPULATE_OP(arith::ExtFOp, LLVM::FPExtOp);
   POPULATE_OP(arith::TruncFOp, LLVM::FPTruncOp);
+  POPULATE_OP(arith::UIToFPOp, LLVM::UIToFPOp);
+
+  POPULATE_OP(math::SqrtOp, math::SqrtOp);
+  POPULATE_OP(math::RsqrtOp, math::RsqrtOp);
 
   POPULATE_OP(triton::PreciseDivFOp, LLVM::FDivOp);
+  // CPUs have no faster approximate division; an exact one is within bounds.
+  POPULATE_OP(triton::ApproxDivFOp, LLVM::FDivOp);
   POPULATE_OP(triton::PreciseSqrtOp, LLVM::SqrtOp);
 
 #undef POPULATE_OP
